@@ -110,7 +110,12 @@ export default class FileForDownload extends H5P.EventDispatcher {
     }
     catch (error) {
       /* Cross-origin without CORS: fall back to direct link. Server's Content-Disposition will control the filename. */
-      anchor.href = sourceUrl;
+      const safeUrl = Util.sanitizeURL(sourceUrl, ['https:', 'http:', 'file:']); // file: for offline use
+      if (!safeUrl) {
+        return;
+      }
+
+      anchor.href = safeUrl;
       anchor.target = '_blank';
       anchor.rel = 'noopener';
     }
